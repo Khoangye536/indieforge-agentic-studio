@@ -1,0 +1,86 @@
+{
+  "brand": "IndieForge Studio Assistant",
+  "networks": [
+    {
+      "name": "indieforge_studio",
+      "front_man": "indieforge_assistant",
+      "hocon": "./indieforge_studio.network.json",
+      "description": "Ask about IndieForge Studio service packs, calculate quotes, manage your project brief, or check live render slots and voiceover packs with RenderDesk Partner.",
+      "tags": [
+        "agentified-website",
+        "digital-production",
+        "peer-linked"
+      ],
+      "sample_queries": [
+        "What production service packs do you offer and what is included in the Video Editing Pack?",
+        "Estimate a rush quote for Video Editing Pack and Motion Graphics Pack with 2 extra revisions.",
+        "Add one AI Workflow Setup pack to my project brief and show my brief total.",
+        "Check RenderDesk Partner for available 4K render slots and a 5-minute English voiceover estimate.",
+        "Can you charge my credit card right now or issue a refund for an invoice?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://khoangye536.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers after visitor consent, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "indieforge_studio",
+    "front_man": "indieforge_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#4338ca"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "indieforge_studio",
+        "front_man": "indieforge_assistant",
+        "aliases": [
+          "indieforge_studio",
+          "indieforge_assistant"
+        ],
+        "url": "indieforge_studio"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "list_services",
+      "get_service_details",
+      "estimate_quote",
+      "add_to_brief",
+      "remove_from_brief",
+      "view_brief",
+      "submit_brief"
+    ]
+  }
+}

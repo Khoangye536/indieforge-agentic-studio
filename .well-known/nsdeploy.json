@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "indieforge_studio",
+      "front_man": "indieforge_assistant",
+      "aliases": [
+        "indieforge_studio",
+        "indieforge_assistant"
+      ],
+      "url": "indieforge_studio"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
