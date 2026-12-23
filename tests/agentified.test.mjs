@@ -152,18 +152,18 @@ test("read tools run via ScriptedModel within CALL_BUDGET and quote math is exac
   t.diagnostic(`IndieForge model call size: ${totalChars} chars (budget ${CALL_BUDGET})`);
   assert.ok(totalChars <= CALL_BUDGET, `Call size ${totalChars} exceeds ${CALL_BUDGET}`);
 
-  // Quote math check: Video ($480) + Motion ($540) = $1020; Rush (+25%) = $255; 2 extra rev ($170) => $1445.
+  // Quote math check: Video ($4) + Motion ($4) = $8; Rush (+25%) = $2; 2 extra rev ($2) => $12.
   const quote = await IndieForgeTest.callAction(registry, "estimate_quote", {
     serviceIds: ["video-editing-pack", "motion-graphics-pack"],
     rush: true,
     extraRevisions: 2,
   });
   assert.equal(quote.ok, true);
-  assert.equal(quote.baseSubtotalUsd, 1020);
-  assert.equal(quote.rushFeeUsd, 255);
-  assert.equal(quote.extraRevisionsUsd, 170);
-  assert.equal(quote.totalUsd, 1445);
-  assert.equal(quote.totalFormatted, "$1,445");
+  assert.equal(quote.baseSubtotalUsd, 8);
+  assert.equal(quote.rushFeeUsd, 2);
+  assert.equal(quote.extraRevisionsUsd, 2);
+  assert.equal(quote.totalUsd, 12);
+  assert.equal(quote.totalFormatted, "$12");
 });
 
 test("brief cart writes update state & version without moving focus, and submit_brief enforces confirmation + version", async () => {
@@ -182,13 +182,13 @@ test("brief cart writes update state & version without moving focus, and submit_
   const added = await dispatchToolCall(ctx, addTool, { serviceId: "ai-workflow-setup", quantity: 2 }, null, []);
   assert.equal(added.status, "succeeded");
   assert.equal(added.result.totalUnits, 2);
-  assert.equal(added.result.subtotalUsd, 1240);
+  assert.equal(added.result.subtotalUsd, 12);
   assert.deepEqual(IndieForgeTest.focusedIds(), []);
 
   const removed = await dispatchToolCall(ctx, removeTool, { serviceId: "ai-workflow-setup", quantity: 1 }, null, []);
   assert.equal(removed.status, "succeeded");
   assert.equal(removed.result.totalUnits, 1);
-  assert.equal(removed.result.subtotalUsd, 620);
+  assert.equal(removed.result.subtotalUsd, 6);
 
   const brief = await IndieForgeTest.callAction(registry, "view_brief", {});
 
@@ -235,7 +235,7 @@ test("brief cart writes update state & version without moving focus, and submit_
     },
   });
   assert.equal(okDialog.refusal, undefined);
-  assert.equal(okDialog.details["Estimated Total"], "$620");
+  assert.equal(okDialog.details["Estimated Total"], "$6");
   assert.equal(okDialog.details["Client Name"], "Alex Rivera");
 
   // Approved submit_brief succeeds and clears cart

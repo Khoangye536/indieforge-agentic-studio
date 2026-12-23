@@ -6,7 +6,7 @@ export const STUDIO_SERVICES = Object.freeze([
     id: "video-editing-pack",
     name: "Video Editing Pack",
     category: "Video",
-    basePriceUsd: 480,
+    basePriceUsd: 4,
     turnaroundDays: 3,
     revisionsIncluded: 2,
     deliverables: [
@@ -21,7 +21,7 @@ export const STUDIO_SERVICES = Object.freeze([
     id: "roblox-solo-prod",
     name: "Roblox Solo Production",
     category: "Game Dev",
-    basePriceUsd: 950,
+    basePriceUsd: 8,
     turnaroundDays: 7,
     revisionsIncluded: 2,
     deliverables: [
@@ -36,7 +36,7 @@ export const STUDIO_SERVICES = Object.freeze([
     id: "ai-workflow-setup",
     name: "AI Workflow Setup",
     category: "Automation",
-    basePriceUsd: 620,
+    basePriceUsd: 6,
     turnaroundDays: 4,
     revisionsIncluded: 2,
     deliverables: [
@@ -51,7 +51,7 @@ export const STUDIO_SERVICES = Object.freeze([
     id: "web-prototype-sprint",
     name: "Web Prototype Sprint",
     category: "Web",
-    basePriceUsd: 1200,
+    basePriceUsd: 10,
     turnaroundDays: 5,
     revisionsIncluded: 2,
     deliverables: [
@@ -66,7 +66,7 @@ export const STUDIO_SERVICES = Object.freeze([
     id: "motion-graphics-pack",
     name: "Motion Graphics Pack",
     category: "Motion",
-    basePriceUsd: 540,
+    basePriceUsd: 4,
     turnaroundDays: 4,
     revisionsIncluded: 2,
     deliverables: [
@@ -83,7 +83,7 @@ export const STUDIO_POLICIES = Object.freeze({
   currency: "USD",
   rushSurchargePercent: 25,
   rushDayMultiplier: 0.6,
-  extraRevisionPriceUsd: 85,
+  extraRevisionPriceUsd: 1,
   maxExtraRevisions: 5,
   maxQuantityPerService: 10,
   studioHours: "Mon-Fri 09:00-18:00 UTC",
