@@ -60,7 +60,7 @@ class SiteActions {
   static estimateQuoteAction() {
     return {
       name: "estimate_quote",
-      description: "Calculate an itemized USD quote and estimated turnaround days for one or more service IDs, with optional rush turnaround (+25%) and extra revision rounds ($85 each, 0-5). Changes nothing on the page.",
+      description: "Calculate an itemized USD quote and estimated turnaround days for one or more service IDs, with optional rush turnaround (+25%) and extra revision rounds ($1 each, 0-5). Changes nothing on the page.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -85,7 +85,7 @@ class SiteActions {
             type: "integer",
             minimum: 0,
             maximum: 5,
-            description: "Number of extra revision rounds (0 to 5, $85 each).",
+            description: "Number of extra revision rounds (0 to 5, $1 each).",
           },
         },
       },
@@ -196,7 +196,7 @@ class SiteActions {
             type: "integer",
             minimum: 0,
             maximum: 5,
-            description: "Optional extra revision rounds (0 to 5, $85 each).",
+            description: "Optional extra revision rounds (0 to 5, $1 each).",
           },
           expectedVersion: {
             type: "integer",
