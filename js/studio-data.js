@@ -107,7 +107,7 @@ export const STUDIO_POLICIES = Object.freeze({
  * :return: Formatted string such as "$1,200".
  */
 export function formatUsd(amountUsd) {
-  return `$${Number(amountUsd).toLocaleString("en-US")}`;
+  return `$${Number(amountUsd).toLocaleString("en-US", {minimumFractionDigits:Number.isInteger(amountUsd) ? 0 : 2})}`;
 }
 
 /**
@@ -253,7 +253,7 @@ export function estimateQuoteData({ serviceIds: ids, rush = false, extraRevision
 
   const rushEnabled = Boolean(rush);
   const rushFeeUsd = rushEnabled
-    ? Math.round(baseSubtotalUsd * (STUDIO_POLICIES.rushSurchargePercent / 100))
+    ? Math.round(baseSubtotalUsd * STUDIO_POLICIES.rushSurchargePercent) / 100
     : 0;
   const extraRevisionsUsd = extraRevNum * STUDIO_POLICIES.extraRevisionPriceUsd;
   const totalUsd = baseSubtotalUsd + rushFeeUsd + extraRevisionsUsd;

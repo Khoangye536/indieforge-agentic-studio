@@ -8,67 +8,45 @@
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/studio-app.js"></script>
   <script type="module" src="site.js"></script>
+  <link rel="stylesheet" href="workspace.css">
+  <script type="module" src="js/workspace.js"></script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <div class="brand-lockup">
-        <span class="brand-mark" aria-hidden="true">IF</span>
-        <div>
-          <span class="brand-name">IndieForge Studio</span>
-          <span class="brand-tag">Open Agentic Web Production Studio</span>
-        </div>
-      </div>
-      <nav class="top-nav" aria-label="Primary">
-        <a href="#catalog">Services</a>
-        <a href="#estimator">Quote Estimator</a>
-        <a href="#brief">Project Brief</a>
-        <a href="#assistant" class="nav-cta">Studio Assistant</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow">Creator &amp; Indie-Dev Production · Peer-Linked Agentic Web</p>
-        <h1 id="hero-title">Ship trailers, Roblox slices, motion packs &amp; AI workflows — with a grounded browser assistant.</h1>
-        <p class="hero-lead">
-          Browse transparent fixed-price packs, calculate turnaround and rush quotes, build a project brief, or ask our
-          open agentic assistant to check live GPU render slots and multilingual voiceover packs from our partner
-          <a id="partner-renderdesk-link" href="https://khoangye536.github.io/renderdesk-agentic-partner/">RenderDesk Partner</a>.
-        </p>
-        <div class="hero-meta">
-          <span id="studio-hours">Mon-Fri 09:00-18:00 UTC</span>
-          <span>BYOK In-Browser Runtime</span>
-          <span>Explicit Confirmation on Brief Submission</span>
-        </div>
-      </div>
-      <aside class="hero-card" aria-label="Studio highlights">
-        <h2>Studio Facts</h2>
-        <ul>
-          <li><strong>5 Fixed-Price Packs:</strong> Video, Roblox Luau, AI Workflows, Web MVPs, Motion Kits.</li>
-          <li><strong>Rush Option:</strong> +25% surcharge cuts turnaround by ~40% (minimum 2 business days).</li>
-          <li><strong>Extra Revisions:</strong> $1 per additional round (up to 5 extra rounds).</li>
-          <li><strong>Peer Partner:</strong> Linked via Open Agentic Web protocol to RenderDesk Partner for GPU render capacity &amp; studio voiceovers.</li>
-        </ul>
-        <p id="studio-demo-notice" class="demo-pill">
-          Demo studio portal: briefs submitted here generate a local demo confirmation receipt with no real payment or billing.
-        </p>
-      </aside>
-    </section>
-
-    <section id="catalog" class="section" aria-labelledby="catalog-heading">
+<body class="studio">
+<header class="rail">
+  <a class="logo" href="#overview"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect width="34" height="34" rx="10" fill="currentColor"/><path d="M8 24L15 9H20L13 24ZM16 24L23 9H28L21 24Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><span>IndieForge<small>Studio</small></span></a>
+  <nav aria-label="Workspace"><a href="#overview"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overview</a>
+<a href="#catalog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 10v10"/></svg>Services</a>
+<a href="#estimator"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="M3 16h5l4-10 4 10h5M3 21h18"/></svg>Compare plans</a>
+<a href="#brief"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 12h6M9 16h4"/></svg>Project brief</a>
+<a href="#assistant"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="M3 4h18v13H9l-5 4z"/></svg>Assistant</a>
+<a href="#activity"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="M3 12h5l3-8 3 16 3-8h4"/></svg>Activity</a></nav>
+  <div class="other"><small>CONNECTED SITE</small><a id="partner-renderdesk-link" href="https://khoangye536.github.io/renderdesk-agentic-partner/">RenderDesk Partner<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span id="studio-hours">Mon-Fri 09:00-18:00 UTC</span></div>
+</header>
+<main id="overview">
+<div class="main-col">
+  <div class="crumb"><span>Workspace &nbsp; / &nbsp; <b>Production</b></span><button id="tour">▷ &nbsp; Quick tour</button></div>
+  <section class="scene" aria-labelledby="hero-title">
+    <div class="copy"><small>INDIEFORGE  /  01</small>
+    <h1 id="hero-title">From first cut<br>to final frame.</h1>
+    <p>Plan your production, compare costs and check render slots in one place.</p>
+    <a class="cta" href="#estimator">Build a quote &nbsp; →</a></div>
+    <div class="timecode">● &nbsp; 4K &nbsp; / &nbsp; PREVIEW</div>
+  </section>
+  <p class="demo-note" id="studio-demo-notice">Demo workspace · Sample prices in USD. Demo receipts stay in this tab. No billing.</p>
+  <div class="metrics"><a href="#brief"><small>BRIEF TOTAL</small><strong id="summary-value">—</strong><span id="summary-caption"></span></a>
+  <a href="#estimator"><small>CURRENT ESTIMATE</small><strong id="estimate-value">—</strong><span id="estimate-line"></span></a>
+  <a href="#partner-check"><small>RENDERDESK</small><strong id="peer-value">Check slots ↗</strong><span id="peer-line">4K + voiceover estimate</span></a></div>
+  <section id="catalog" class="section" aria-labelledby="catalog-heading">
       <div class="section-head">
-        <h2 id="catalog-heading">Production Service Catalog</h2>
-        <p class="muted">Every price and deliverable shown here is backed by live studio tools — never fabricated.</p>
+        <h2 id="catalog-heading">Production packs</h2>
+        <p class="muted">Pick individual packs, or compare a bundle below.</p>
       </div>
       <div id="service-catalog" class="catalog-grid"></div>
     </section>
 
     <section id="estimator" class="section two-col" aria-labelledby="estimator-heading">
       <div class="panel">
-        <h2 id="estimator-heading">Interactive Quote Estimator</h2>
+        <h2 id="estimator-heading">Quote estimator</h2>
         <p class="muted">Select packs, toggle rush delivery (+25%), and add extra revision rounds ($1 each).</p>
         <div id="quote-service-list" class="quote-checklist"></div>
         <div class="quote-modifiers">
@@ -82,12 +60,15 @@
           </label>
         </div>
         <div id="quote-summary" class="quote-result" role="status"></div>
-        <button type="button" id="quote-add-all-btn" class="btn-secondary">Add Selected Packs to Project Brief</button>
+        <button type="button" id="quote-add-all-btn" class="btn-primary">Replace brief with estimate →</button>
+        <p role="status" id="quote-status"></p>
+        <label class="inline-field">Studio budget (USD)<input type="number" id="budget" min="0" value="12"></label>
+        <div id="compare"></div><p class="muted" id="advice"></p>
       </div>
 
       <div id="brief" class="panel" aria-labelledby="brief-heading">
         <div class="brief-header">
-          <h2 id="brief-heading">Project Brief Cart</h2>
+          <h2 id="brief-heading">Project brief</h2>
           <div class="brief-badges">
             <span class="pill">Items: <strong id="brief-count">0</strong></span>
             <span class="pill">Base Subtotal: <strong id="brief-subtotal">$0</strong></span>
@@ -96,6 +77,9 @@
         </div>
         <div id="brief-items-list" class="brief-list"></div>
 
+        <strong id="brief-total" role="status"></strong>
+        <div class="tools"><button id="undo">Undo cart</button><button id="save">Save packs</button><button id="restore">Restore</button><button id="forget">Forget</button><button id="proposal">Print / PDF</button></div>
+        <p class="muted" id="saved-info" role="status">Save packs and options on this browser only. Contact details and notes are excluded.</p>
         <form id="brief-form" class="brief-form" novalidate>
           <h3>Confirm Demo Project Brief</h3>
           <div class="form-row">
@@ -121,18 +105,27 @@
             </label>
           </div>
           <p id="brief-form-error" class="form-error" role="alert" hidden></p>
-          <button type="submit" id="brief-submit-btn" class="btn-primary">Submit Demo Project Brief</button>
+          <button type="submit" id="brief-submit-btn" class="btn-primary">Review demo brief</button>
         </form>
 
         <div id="brief-receipt" class="receipt-box" role="status" hidden></div>
       </div>
     </section>
 
+    <section id="partner-check" class="panel">
+      <small>INDIEFORGE &nbsp; → &nbsp; RENDERDESK</small>
+      <h2>Partner check</h2><p class="muted">Read the partner’s demo schedule and voiceover rates. Only the selections below are shared. No AI key or reservation.</p>
+      <div class="peer-options"><label>Language<select id="dub"><option >EN</option><option >VI</option><option selected>JP</option><option >FR</option><option >ES</option></select></label>
+      <label>Minutes<input type="number" id="length" min="1" max="60" value="5"></label><label class="inline-check"><input type="checkbox" id="stems" checked>Synced stems</label></div>
+      <button id="connect" class="btn-primary">Check 4K slots &amp; voiceover</button>
+      <div id="partner-output" role="status"></div></section>
+      <section class="panel" id="activity"><small>THIS TAB ONLY</small><h2>Activity</h2><ol id="events" aria-live="polite"><li>Tool calls and workspace changes will appear here.</li></ol></section>
+      <div class="bottom"><a href="./agent-manifest.json">Agent manifest ↗</a> &nbsp; · &nbsp; <a href="https://khoangye536.github.io/renderdesk-agentic-partner/">RenderDesk Partner ↗</a></div>
+    </div>
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
       <div class="assistant-top-bar">
         <div>
-          <h2 id="assistant-heading">Ask IndieForge Studio</h2>
-          <p>Explore studio packs, calculate quotes, update your project brief, submit a confirmed demo brief, or check live GPU render slots and voiceover packs with RenderDesk Partner.</p>
+          <h2 id="assistant-heading">Studio assistant</h2>
         </div>
         <div class="history-toolbar">
           <button type="button" id="chat-history-toggle" class="btn-secondary history-toggle-btn" aria-expanded="false" aria-controls="chat-history-drawer">
@@ -141,14 +134,15 @@
         </div>
       </div>
 
-      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens. Local Chat History saves transcripts only in your browser's localStorage and never stores API keys or tokens.</p>
+      <p class="assistant-note">The selected AI provider receives your messages and page data. Provider settings can save a key in this browser.</p>
+      <label class="inline-check"><input type="checkbox" id="pause-history" disabled> Pause chat history in this tab</label><span role="status" id="save-warning"></span>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
 
       <aside id="chat-history-drawer" class="history-drawer" aria-label="Local Chat History" hidden>
         <div class="history-drawer-header">
           <div>
             <h3>Local Chat History</h3>
-            <p class="muted">Saved locally in browser storage (`indieforge_chat_history_v1`). Zero API keys stored.</p>
+            <p class="muted">Saved in this browser. Check exports for private information. Clearing chats does not remove provider keys.</p>
           </div>
           <div class="history-drawer-actions">
             <button type="button" id="chat-history-new" class="btn-ghost btn-sm">New Session</button>
@@ -168,18 +162,15 @@
         <div data-ns-slot="header"></div>
         <div class="assistant-panels">
           <div data-ns-slot="chat"></div>
-          <div data-ns-slot="agents"></div>
+          <details class="agents"><summary>Agent network</summary><div data-ns-slot="agents"></div></details>
         </div>
         <div data-ns-slot="settings"></div>
       </div>
     </section>
   </main>
+  <div id="feedback" role="status"></div>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>IndieForge Studio · Open Agentic Web Ecosystem</span>
-      <span>Partner: <a href="https://khoangye536.github.io/renderdesk-agentic-partner/">RenderDesk Partner</a> · Manifest: <a href="./agent-manifest.json">agent-manifest.json</a></span>
-    </div>
-  </footer>
+  <dialog id="tour-box" class="assistant-review" aria-labelledby="tour-title"><small id="tour-step"></small><h2 id="tour-title"></h2><p id="tour-hint"></p><button id="tour-next" class="btn-primary">Next</button><button id="tour-close" class="btn-ghost">Close</button></dialog>
+  <div id="print-sheet"></div>
 </body>
 </html>

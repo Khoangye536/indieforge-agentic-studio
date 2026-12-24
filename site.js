@@ -6,7 +6,7 @@ import { ChatHistoryUI } from "./js/chat-history.js";
  * Boots the official Open Agentic Web browser runtime in #agent-app.
  */
 export class AssistantMount {
-  static GREETING = "Hi! I can inspect IndieForge Studio's fixed-price packs, calculate turnaround and rush quotes, update your project brief, submit a confirmed demo brief, or ask RenderDesk Partner about live GPU render slots and voiceover packs.";
+  static GREETING = "Hi! I can inspect IndieForge Studio's fixed-price packs, calculate turnaround and rush quotes, update your project brief, submit a confirmed demo brief, or ask RenderDesk Partner about demo GPU render slots and voiceover packs.";
 
   static DIALOGS = {
     submit_brief: {
@@ -27,6 +27,13 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
+      booted.engine.trace?.addEventListener("event",({detail:e})=>{
+        if (!["start","end"].includes(e.phase) || !["tool","remote_fetch","agent"].includes(e.kind)) return;
+        const label = e.kind==="remote_fetch" ? "Partner network" : e.kind==="agent" ? "Agent" : "Tool";
+        const name = String(e.tool || e.agent || "").replace(/^website_/,"").replaceAll("_"," ").slice(0,58);
+        const status = e.phase==="start" ? "running" : e.status==="error" ? "error" : "ended";
+        document.dispatchEvent(new CustomEvent("studio:activity",{detail:{label:label+" · "+name,status,ms:e.durationMs}}));
+      });
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
@@ -120,7 +127,7 @@ export class AssistantMount {
     try {
       details = AssistantMount.reviewDetails(item.action, item.arguments) || {};
     } catch (error) {
-      console.error("Could not add details to the confirmation dialog", error);
+      return {refusal:"Unable to verify the details. Please review the form and try again."};
     }
     return {
       ...AssistantMount.DIALOGS[item.action],
@@ -218,5 +225,5 @@ export class AssistantMount {
 }
 
 if (typeof window !== "undefined") {
-  await AssistantMount.start();
+  void AssistantMount.start();
 }

@@ -55,9 +55,19 @@ test("ChatHistoryStore redacts API keys and bearer tokens before persisting or e
 
   const md = store.exportMarkdown(s.id, "IndieForge Studio");
   assert.ok(md.includes("# IndieForge Studio — Local Chat History"));
-  assert.ok(md.includes("Zero API keys"));
+  assert.ok(md.includes("Known key patterns"));
 
   const json = JSON.parse(store.exportJson(s.id, "IndieForge Studio"));
-  assert.equal(json.storesApiKeys, false);
+  assert.equal(json.redaction, "best-effort");
   assert.equal(json.sessions.length, 1);
+});
+
+test("Export rechecks legacy titles and transcript text and omits unrelated metadata",()=>{
+  const storage = new MemoryStorage();
+  storage.setItem("old", JSON.stringify([{id:"sess-1",title:"api_key=fakeprivate",extra:"unwanted", turns:[{text:"sntryh_testexample12345",role:"user"}]}]));
+  const store = new ChatHistoryStore("old",storage);
+  for (const result of [store.exportMarkdown(),store.exportJson()]) {
+    assert.doesNotMatch(result,/fakeprivate|unwanted|testexample12345/);
+    assert.match(result,/REDACTED_KEY/);
+  }
 });

@@ -1,8 +1,8 @@
 # IndieForge Studio — Open Agentic Website
 
-**IndieForge Studio** is a live Open Agentic Web digital production studio built with the official [`cognizant-ai-labs/agentic-web`](https://github.com/cognizant-ai-labs/agentic-web) browser runtime and peer-linked to **RenderDesk Partner**.
+**IndieForge Studio** is an Open Agentic Web digital production studio built with the official [`cognizant-ai-labs/agentic-web`](https://github.com/cognizant-ai-labs/agentic-web) browser runtime and peer-linked to **RenderDesk Partner**.
 
-- **Live Site:** https://khoangye536.github.io/indieforge-agentic-studio/
+- **Deployment target:** https://khoangye536.github.io/indieforge-agentic-studio/
 - **Network URL:** `https://khoangye536.github.io/indieforge-agentic-studio/indieforge_studio`
 - **Linked Peer Partner:** https://khoangye536.github.io/renderdesk-agentic-partner/ (`renderdesk_partner`)
 
@@ -19,23 +19,24 @@
 - **Local Chat History (`js/chat-history.js`):**
   - Automatically saves user/assistant chat transcripts locally in browser `localStorage` (`indieforge_chat_history_v1`).
   - Supports session list, **New Session**, **View/Restore Prompt**, **Export (.md / .json)**, **Delete Session**, and **Clear All History**.
-  - Strictly **never stores API keys, cookies, or OAuth tokens** (and redacts accidental key-like strings before saving).
+  - Recognized token patterns are masked on a best-effort basis. Review exported text for private information. Use **Pause chat history** to start a fresh chat without saving a transcript for the rest of the tab session.
 
-## Linked Site (`RenderDesk Partner`)
+## V2 walkthrough
 
-- **Partner Network URL:** `https://khoangye536.github.io/renderdesk-agentic-partner/renderdesk_partner`
-- Before contacting a third-party origin, the runtime displays a consent card naming the partner, its host, and the first 140 characters of the request. **Always allow** skips the card for that host until the page is reloaded.
-- Requests never include visitor names, emails, phone numbers, or booking codes; visitors can review every request before allowing it.
-- The partner network runs inside the visitor's browser using the visitor's BYOK key and accesses only the public read actions shared by RenderDesk Partner's `bridge/bridge-actions.js`. A partner call costs more than the consent card's initial token estimate.
+Select Video Editing and Motion Graphics in **Quote estimator**, enable rush and add two extra revisions. The $8 subtotal becomes $12 for three business days. Applying the estimate replaces the cart and carries both options forward. Use **Undo cart** to reverse it. **Save packs** stores IDs, quantities and delivery options separately from transcripts. **Print / PDF** omits the contact form and partner prices.
+
+**Partner check** is a manual, read-only action. It uses the action bridge for 4K availability and voiceover pricing, with no model call. In the paired preview this goes to the second loopback port. The assistant network still points to the configured HTTPS peer.
+
+All prices and operations are illustrative. There is no billing, hosted GPU allocation or external order processing. **Activity** lists recent actions in memory and omits tool arguments.
 
 ## Privacy & BYOK Model Notice
 
+Provider settings can persist credentials independently of chat history. The two GitHub Pages URLs share one browser origin. Distinct paths and storage keys do not isolate scripts. Use fictional contact data, avoid pasting secrets in chat, and use separately controlled origins for any production deployment.
+
 The assistant sends your chat messages and the page data it reads to the LLM provider you configure in **⚙ AI model settings**. If you test with your own API key locally, use a low spending limit, then select **Delete setup** under **Advanced settings (optional)** and close the tab when finished.
 
-## Running & Testing Locally
+## Running and testing
 
-```bash
-node ../_ref-agentic-web/skills/agentify-website/scripts/build_network.mjs indieforge_studio.hocon --manifest agent-manifest.json --check
-node --test "tests/*.test.mjs"
-node ../_ref-agentic-web/skills/agentify-website/scripts/serve_site.mjs . --port 8080 --open-as 127.0.0.1
-```
+Use Node.js 22 or later. From this repository run `node --test "tests/*.test.mjs"`. In the paired distribution, run `node preview.mjs` from the directory containing both sites. For a standalone checkout, serve the site root with a static web server, keeping the bridge, runtime, manifests and network files together.
+
+The browser runtime is vendored from [Agentic Web](https://github.com/cognizant-ai-labs/agentic-web). A scripted model test checks local behavior. Run the upstream conformance checker on the deployed HTTPS URL and validate an actual provider independently before making submission claims.

@@ -275,3 +275,29 @@ test("dialog rejects bundled forms and delegates partner actions to runtime", as
   assert.equal(res, false);
   assert.equal(runtimeCalled, true);
 });
+
+test("estimate, restored brief, approval and receipt agree including options", async () => {
+  const {StudioApp} = await import("../js/studio-app.js");
+  const page = StudioApp.page;
+  page.loadDraft({items:[["web-prototype-sprint",1]],rush:false,extraRevisions:0});
+  page.quoteSelection = new Set(["video-editing-pack","motion-graphics-pack"]);
+  page.quoteRush = true;
+  page.quoteExtraRevisions = 2;
+  page.applyQuote();
+  assert.equal(page.currentQuote().totalUsd,12);
+  assert.equal(page.currentQuote().estimatedTurnaroundDays,3);
+  page.loadDraft(page.undoStack.pop());
+  assert.equal(page.currentQuote().totalUsd,10);
+  page.applyQuote();
+  const args = {clientName:"Alex Lake",clientEmail:"alex@example.com",expectedVersion:page.version};
+  assert.equal(page.checkBriefSubmission(args).quote.totalUsd,12);
+  assert.equal(page.submitBrief(args).totalUsd,12);
+  assert.equal(page.submitBrief(args).ok,false);
+});
+
+test("25 percent rush fee retains cents on a $6 pack",async()=>{
+  const {estimateQuoteData} = await import("../js/studio-data.js");
+  const q = estimateQuoteData({serviceIds:["ai-workflow-setup"],rush:true});
+  assert.equal(q.rushFeeFormatted,"$1.50");
+  assert.equal(q.totalFormatted,"$7.50");
+});

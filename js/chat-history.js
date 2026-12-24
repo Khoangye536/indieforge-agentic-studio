@@ -1,8 +1,10 @@
 // Local Chat History persistence & drawer UI for Open Agentic Web assistants.
 // Stores ONLY sanitized user/assistant transcript text in localStorage.
-// Strictly NEVER reads, touches, or persists API keys, OAuth tokens, or cookies.
+// The runtime separately manages BYOK profiles. Redaction is best effort.
 
 const SECRET_PATTERNS = [
+  /\b(?:api[_ -]?key|access[_ -]?token|password|secret)\s*[:=]\s*["']?[^\s,"']+/gi,
+  /\b(?:github_pat_|sntryh_|sk_live_|sk_test_)[\w.-]+/gi,
   /\botk_[A-Za-z0-9_-]{8,}\b/g,
   /\bsk-(?:or-|proj-|svcacct-|ant-)?[A-Za-z0-9_-]{12,}\b/g,
   /\bAIza[0-9A-Za-z_-]{20,}\b/g,
@@ -19,7 +21,8 @@ const SECRET_PATTERNS = [
 export class ChatHistoryStore {
   constructor(storageKey = "indieforge_chat_history_v1", storage = null) {
     this.storageKey = storageKey;
-    this.storage = storage || (typeof globalThis !== "undefined" && globalThis.localStorage ? globalThis.localStorage : null);
+    try { this.storage = storage || globalThis.localStorage || null; }
+    catch { this.storage = null; }
     this.maxSessions = 50;
     this.maxTurnsPerSession = 100;
   }
@@ -50,6 +53,13 @@ export class ChatHistoryStore {
       if (!Array.isArray(parsed)) return [];
       return parsed
         .filter((s) => s && typeof s.id === "string" && Array.isArray(s.turns))
+        .map(s => ({
+          id:ChatHistoryStore.sanitizeText(s.id), createdAt:ChatHistoryStore.sanitizeText(s.createdAt), updatedAt:ChatHistoryStore.sanitizeText(s.updatedAt),
+          title:ChatHistoryStore.sanitizeText(s.title),
+          turns:s.turns.filter(t=>t && typeof t.text==="string").map(t=>({
+            role:t.role==="user"?"user":"assistant",timestamp:ChatHistoryStore.sanitizeText(t.timestamp),text:ChatHistoryStore.sanitizeText(t.text)
+          }))
+        }))
         .sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
     } catch {
       return [];
@@ -131,8 +141,7 @@ export class ChatHistoryStore {
 
     // Move updated session to top.
     const next = [session, ...sessions.filter((s) => s.id !== session.id)];
-    this.saveSessions(next);
-    return session;
+    return this.saveSessions(next) ? session : null;
   }
 
   /**
@@ -175,7 +184,7 @@ export class ChatHistoryStore {
       `Exported: ${new Date().toISOString()}`,
       `Sessions: ${sessions.length}`,
       "",
-      "> Privacy note: Stored locally in browser localStorage only. Zero API keys or credentials are stored.",
+      "> Privacy note: Transcript only. Known key patterns are masked. Check for personal details before sharing.",
       "",
     ];
     for (const s of sessions) {
@@ -207,7 +216,7 @@ export class ChatHistoryStore {
         schema: "open-agentic-web.chat-history/v1",
         site: siteTitle,
         exportedAt: new Date().toISOString(),
-        storesApiKeys: false,
+        redaction: "best-effort",
         sessions,
       },
       null,
@@ -228,7 +237,7 @@ export class ChatHistoryUI {
     this.selectedSessionId = null;
     this.observedNodes = new WeakMap();
     this.observer = null;
-    this.initialGreetingCaptured = false;
+    this.paused = !this.store.storage;
   }
 
   /**
@@ -258,13 +267,27 @@ export class ChatHistoryUI {
       this.drawer.hidden = true;
       this.toggleBtn?.setAttribute("aria-expanded", "false");
     });
-    this.newSessionBtn?.addEventListener("click", () => {
-      this.startFreshSession();
-      const newChatBtn = document.querySelector("#agent-app button[title*='New'], #ns-new");
-      if (newChatBtn && !newChatBtn.disabled) {
-        newChatBtn.click();
-      }
-      this.render();
+    const reset = document.getElementById("ns-newchat");
+    const pause = document.getElementById("pause-history");
+    const sync = () => {
+      this.newSessionBtn.disabled = !reset || reset.disabled;
+      pause.disabled = !reset || reset.disabled || !this.store.storage;
+      pause.checked = this.paused;
+    };
+    sync();
+    if (reset) new MutationObserver(sync).observe(reset,{attributes:true,attributeFilter:["disabled"]});
+    const newChat = () => {
+      if (!reset || reset.disabled) return;
+      reset.click();
+      this.closeBtn.click();
+      document.getElementById("ns-input")?.focus();
+    };
+    reset?.addEventListener("click",()=>this.startFreshSession());
+    this.newSessionBtn?.addEventListener("click",newChat);
+    pause.addEventListener("change",()=>{
+      if (!reset || reset.disabled || !confirm("Start a fresh chat and "+(pause.checked?"pause":"resume")+" local transcript saving? Existing sessions and AI settings stay unchanged.")) return sync();
+      this.paused = pause.checked;
+      newChat();
     });
     this.exportMdBtn?.addEventListener("click", () => {
       const md = this.store.exportMarkdown(this.selectedSessionId, this.siteTitle);
@@ -275,6 +298,7 @@ export class ChatHistoryUI {
       this.triggerDownload(`${this.slug()}-chat-history.json`, json, "application/json;charset=utf-8");
     });
     this.clearAllBtn?.addEventListener("click", () => {
+      if (!confirm("Delete every saved transcript for this site? The current chat and provider settings will remain.")) return;
       this.store.clearAll();
       this.activeSessionId = null;
       this.selectedSessionId = null;
@@ -292,7 +316,7 @@ export class ChatHistoryUI {
   startFreshSession() {
     this.activeSessionId = null;
     this.selectedSessionId = null;
-    this.initialGreetingCaptured = true;
+    this.observedNodes = new WeakMap();
   }
 
   observeMessages() {
@@ -301,6 +325,7 @@ export class ChatHistoryUI {
 
     // Also listen for runtime's "New chat" reset (when #ns-msgs loses all user bubbles).
     const scan = () => {
+      if (this.paused) return;
       const bubbles = msgs.querySelectorAll(".ns-msg.user, .ns-msg.bot");
       let userCount = 0;
       for (const el of bubbles) {
@@ -324,7 +349,9 @@ export class ChatHistoryUI {
           this.activeSessionId = created.id;
           this.selectedSessionId = created.id;
         }
-        this.store.appendTurn(this.activeSessionId, isUser ? "user" : "assistant", text);
+        if (!this.store.appendTurn(this.activeSessionId, isUser ? "user" : "assistant", text)) {
+          document.getElementById("save-warning").textContent = "History could not be saved. Check browser storage.";
+        }
         this.render();
       }
       // If user clicked New Chat in runtime UI, all user bubbles disappeared.
@@ -339,6 +366,7 @@ export class ChatHistoryUI {
 
   render() {
     const sessions = this.store.loadSessions();
+    for(const btn of [this.exportJsonBtn,this.exportMdBtn,this.clearAllBtn]) if(btn) btn.disabled = !sessions.length;
     if (this.countBadge) {
       this.countBadge.textContent = String(sessions.length);
     }
@@ -348,7 +376,7 @@ export class ChatHistoryUI {
     if (sessions.length === 0) {
       const empty = document.createElement("p");
       empty.className = "muted history-empty";
-      empty.textContent = "No saved chat sessions yet. Messages you send in the assistant are saved locally in your browser (never API keys).";
+      empty.textContent = "No saved chats yet. Connect a provider to chat, or try the workspace tools without a key.";
       this.listEl.append(empty);
       if (this.viewerEl) {
         this.viewerEl.replaceChildren();
@@ -391,6 +419,7 @@ export class ChatHistoryUI {
       delBtn.setAttribute("aria-label", `Delete session ${session.title}`);
       delBtn.textContent = "×";
       delBtn.addEventListener("click", () => {
+        if (!confirm("Delete this saved transcript?")) return;
         this.store.deleteSession(session.id);
         if (this.selectedSessionId === session.id) this.selectedSessionId = null;
         if (this.activeSessionId === session.id) this.activeSessionId = null;
@@ -421,7 +450,9 @@ export class ChatHistoryUI {
       const firstUser = session.turns.find((t) => t.role === "user");
       const input = document.querySelector("#ns-input");
       if (firstUser && input) {
+        this.closeBtn.click();
         input.value = firstUser.text;
+        input.dispatchEvent(new Event("input",{bubbles:true}));
         input.focus();
       }
     });

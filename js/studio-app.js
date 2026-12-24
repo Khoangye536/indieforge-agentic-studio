@@ -17,6 +17,7 @@ import {
  */
 class StudioPage {
   constructor() {
+    this.undoStack = [];
     this.brief = new Map(); // serviceId -> quantity
     this.version = 0;
     this.submissionCounter = 1001;
@@ -31,6 +32,38 @@ class StudioPage {
   /**
    * Return all valid service IDs for schemas.
    */
+  options() {
+    return {rush: Boolean(document.getElementById("brief-rush").checked),
+      extraRevisions: Number(document.getElementById("brief-extra-revisions").value || 0)};
+  }
+
+  currentQuote() {
+    const serviceIds = [...this.brief].flatMap(([id,n]) => Array(n).fill(id));
+    return estimateQuoteData({serviceIds, ...this.options()});
+  }
+
+  remember() {
+    this.undoStack.push({items:[...this.brief], ...this.options()});
+    if (this.undoStack.length > 30) this.undoStack.shift();
+  }
+
+  loadDraft({items,rush,extraRevisions}) {
+    this.brief = new Map(items);
+    document.getElementById("brief-rush").checked = rush;
+    document.getElementById("brief-extra-revisions").value = String(extraRevisions);
+    this.version++;
+    this.clearBriefError();
+    this.renderBrief();
+  }
+
+  applyQuote() {
+    const estimate = this.estimateQuote({serviceIds:[...this.quoteSelection], rush:this.quoteRush, extraRevisions:this.quoteExtraRevisions});
+    if (!estimate.ok) return;
+    this.remember();
+    this.loadDraft({items:estimate.items.map(i=>[i.id,i.quantity]),rush:estimate.rush,extraRevisions:estimate.extraRevisions});
+    document.getElementById("quote-status").textContent = "Quote applied to brief · " + estimate.totalFormatted;
+  }
+
   catalogIds() {
     return serviceIds();
   }
@@ -123,6 +156,8 @@ class StudioPage {
       ok: true,
       version: this.version,
       totalUnits,
+      ...this.options(),
+      estimatedTotalUsd: this.currentQuote().totalUsd ?? 0,
       subtotalUsd,
       subtotalFormatted: formatUsd(subtotalUsd),
       items,
@@ -159,6 +194,7 @@ class StudioPage {
         reason: `Each service is capped at ${STUDIO_POLICIES.maxQuantityPerService} units per brief (currently ${this.brief.get(svc.id) || 0}).`,
       };
     }
+    this.remember();
     this.brief.set(svc.id, nextQty);
     this.version += 1;
     this.clearBriefError();
@@ -202,6 +238,7 @@ class StudioPage {
       }
       removeQty = Math.min(current, parsed);
     }
+    this.remember();
     const remaining = current - removeQty;
     if (remaining <= 0) {
       this.brief.delete(svc.id);
@@ -231,8 +268,8 @@ class StudioPage {
       clientName: args.clientName,
       clientEmail: args.clientEmail,
       projectNotes: args.projectNotes || "",
-      rush: Boolean(args.rush),
-      extraRevisions: Number(args.extraRevisions ?? 0),
+      rush: args.rush ?? this.options().rush,
+      extraRevisions: Number(args.extraRevisions ?? this.options().extraRevisions),
       expectedVersion: args.expectedVersion,
       currentVersion: this.version,
     });
@@ -270,6 +307,9 @@ class StudioPage {
     };
     this.latestSubmission = receipt;
     this.brief.clear();
+    this.undoStack.length = 0;
+    document.getElementById("brief-rush").checked = false;
+    document.getElementById("brief-extra-revisions").value = "0";
     this.version += 1;
     this.clearBriefError();
     this.renderBrief();
@@ -302,38 +342,38 @@ class StudioPage {
     const revInput = document.getElementById("quote-extra-revisions");
     if (revInput) {
       revInput.addEventListener("input", () => {
-        const parsed = parseInt(revInput.value, 10);
-        this.quoteExtraRevisions = Number.isInteger(parsed)
-          ? Math.max(0, Math.min(STUDIO_POLICIES.maxExtraRevisions, parsed))
-          : 0;
+        this.quoteExtraRevisions = Number(revInput.value || 0);
         this.renderQuote();
       });
     }
-    const addQuoteBtn = document.getElementById("quote-add-all-btn");
-    if (addQuoteBtn) {
-      addQuoteBtn.addEventListener("click", () => {
-        for (const id of this.quoteSelection) {
-          this.addToBrief({ serviceId: id, quantity: 1 });
-        }
-      });
+    document.getElementById("quote-add-all-btn").addEventListener("click",()=>this.applyQuote());
+    document.getElementById("undo").addEventListener("click",()=>{
+      if (this.undoStack.length) this.loadDraft(this.undoStack.pop());
+    });
+    for (const id of ["brief-rush","brief-extra-revisions"]) {
+      document.getElementById(id).addEventListener("input",()=>{ this.version++; this.renderBrief(); });
     }
     const form = document.getElementById("brief-form");
     if (form) {
-      form.addEventListener("submit", (event) => {
+      form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const nameEl = document.getElementById("brief-client-name");
         const emailEl = document.getElementById("brief-client-email");
         const notesEl = document.getElementById("brief-project-notes");
         const rushEl = document.getElementById("brief-rush");
         const revEl = document.getElementById("brief-extra-revisions");
-        const result = this.submitBrief({
+        const args = {
           clientName: nameEl?.value || "",
           clientEmail: emailEl?.value || "",
           projectNotes: notesEl?.value || "",
           rush: Boolean(rushEl?.checked),
-          extraRevisions: parseInt(revEl?.value || "0", 10) || 0,
+          extraRevisions: Number(revEl?.value || 0),
           expectedVersion: this.version,
-        });
+        };
+        const { AssistantMount } = await import("../site.js");
+        const review = AssistantMount.dialogContent({action:"submit_brief", origin:location.origin, effect:"demo", arguments:args});
+        if (!review.refusal && !await new Promise(resolve => AssistantMount.openDialog(review,resolve))) return;
+        const result = review.refusal ? {ok:false,reason:review.refusal} : this.submitBrief(args);
         const errorEl = document.getElementById("brief-form-error");
         if (!result.ok) {
           if (errorEl) {
@@ -401,11 +441,16 @@ class StudioPage {
       addBtn.className = "btn-primary";
       addBtn.textContent = "Add to Project Brief";
       addBtn.addEventListener("click", () => {
-        this.addToBrief({ serviceId: svc.id, quantity: 1 });
+        const added = this.addToBrief({ serviceId: svc.id, quantity: 1 });
+        document.getElementById("feedback").textContent = added.ok ? svc.name+" added · "+this.currentQuote().totalFormatted : added.reason;
       });
       actions.append(addBtn);
+      const details = document.createElement("details");
+      const label = document.createElement("summary");
+      label.textContent = "What’s included";
+      details.append(label,summary,list);
 
-      card.append(meta, title, summary, specs, list, actions);
+      card.append(meta, title, specs, details, actions);
       grid.append(card);
     }
   }
@@ -439,7 +484,9 @@ class StudioPage {
   renderQuote() {
     const output = document.getElementById("quote-summary");
     if (!output) return;
+    document.getElementById("quote-status").textContent = "";
     const ids = [...this.quoteSelection];
+    document.getElementById("quote-add-all-btn").disabled = !this.estimateQuote({serviceIds:ids,extraRevisions:this.quoteExtraRevisions}).ok;
     if (!ids.length) {
       output.textContent = "Select one or more services to calculate an instant estimate.";
       return;
@@ -469,6 +516,13 @@ class StudioPage {
     const subtotalEl = document.getElementById("brief-subtotal");
     const versionEl = document.getElementById("brief-version");
     const snapshot = this.viewBrief();
+    const q = this.currentQuote();
+    document.getElementById("undo").disabled = !this.undoStack.length;
+    document.getElementById("proposal").disabled = !q.ok;
+    document.getElementById("brief-total").textContent = q.ok ? q.totalFormatted+" · "+q.estimatedTurnaroundDays+" business days" : snapshot.totalUnits ? q.reason : "No packs selected";
+    document.getElementById("summary-value").textContent = q.ok ? q.totalFormatted : "—";
+    document.getElementById("summary-caption").textContent = snapshot.totalUnits+(snapshot.totalUnits===1 ? " pack in brief" : " packs in brief");
+    document.getElementById("quote-status").textContent = "";
 
     if (countEl) countEl.textContent = String(snapshot.totalUnits);
     if (subtotalEl) subtotalEl.textContent = snapshot.subtotalFormatted;
